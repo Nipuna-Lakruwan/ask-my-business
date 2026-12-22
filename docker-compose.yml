@@ -1,0 +1,64 @@
+# Demo setup. The passwords below protect only made-up data and the database is not reachable from outside Docker.
+name: ask-my-business
+
+x-app: &app
+  build: .
+  image: ask-my-business
+  environment: &env
+    DB_HOST: db
+    DB_NAME: shop
+    SHOP_DB_USER: shop
+    SHOP_DB_PASSWORD: demo-shop
+    ASSISTANT_DB_USER: assistant_reader
+    ASSISTANT_DB_PASSWORD: demo-reader
+    AI_URL: ${AI_URL:-http://ai:11434/v1}
+    AI_MODEL: ${AI_MODEL:-llama3.2:3b}
+    AI_KEY: ${AI_KEY:-}
+    AUDIT_DIR: /audit
+    TZ: Asia/Colombo
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: demo-root
+      MYSQL_DATABASE: shop
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: mysqladmin ping -h 127.0.0.1 -uroot -pdemo-root --silent
+      interval: 3s
+      retries: 40
+
+  setup:
+    <<: *app
+    command: php bin/setup.php
+    environment:
+      <<: *env
+      DB_ROOT_PASSWORD: demo-root
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *app
+    ports: ["127.0.0.1:${PORT:-8095}:80"]
+    volumes: [audit:/audit]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  ai:
+    image: ollama/ollama
+    volumes: [ai:/root/.ollama]
+    environment:
+      OLLAMA_KEEP_ALIVE: 60m
+
+  ai-model:
+    image: ollama/ollama
+    entrypoint: sh -c "until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull ${AI_MODEL:-llama3.2:3b}"
+    environment:
+      OLLAMA_HOST: ai:11434
+    depends_on: [ai]
+
+volumes:
+  db:
+  audit:
+  ai:
