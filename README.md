@@ -14,7 +14,13 @@ You need Docker. The first start downloads about 2 GB for the AI model.
 docker compose up
 ```
 
-Open http://localhost:8095. The first question takes about a minute while the model loads.
+Open http://localhost:8095. The shop pages work at once. Questions work when the model has finished downloading, which took 17 minutes in our test. To see how far it is:
+
+```
+docker compose logs -f ai-model
+```
+
+The first question then takes a minute or two while the model loads.
 
 ## How it stays safe
 
