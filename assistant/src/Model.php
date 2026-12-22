@@ -39,6 +39,9 @@ final class Model
         ]);
         $body = curl_exec($curl);
         $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        if ($status === 404 || curl_errno($curl) === CURLE_COULDNT_CONNECT || curl_errno($curl) === CURLE_COULDNT_RESOLVE_HOST) {
+            throw new NotReady("AI model not ready (HTTP $status) " . curl_error($curl));
+        }
         if ($body === false || $status !== 200) {
             throw new \RuntimeException("AI model request failed (HTTP $status) " . curl_error($curl));
         }

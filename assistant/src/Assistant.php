@@ -37,6 +37,9 @@ final class Assistant
             $entry['outcome'] = 'refused';
             $entry['reason'] = $e->getMessage();
             return ['ok' => false, 'message' => $e->getMessage()];
+        } catch (NotReady $e) {
+            $entry['reason'] = $e->getMessage();
+            return ['ok' => false, 'message' => 'The AI model is not ready yet. The first start downloads it, which can take 15 minutes or more. Please try again later.'];
         } catch (\Throwable $e) {
             $entry['reason'] = $e->getMessage();
             return ['ok' => false, 'message' => 'Something went wrong on our side. Please try again.'];
