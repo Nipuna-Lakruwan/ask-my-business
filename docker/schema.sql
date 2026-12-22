@@ -1,0 +1,25 @@
+CREATE TABLE customers (
+  id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, city VARCHAR(60) NOT NULL,
+  phone VARCHAR(20) NOT NULL, email VARCHAR(120) NOT NULL, national_id VARCHAR(20) NOT NULL, joined_on DATE NOT NULL
+);
+CREATE TABLE suppliers (
+  id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, bank_account VARCHAR(40) NOT NULL
+);
+CREATE TABLE staff (
+  id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, username VARCHAR(40) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL, salary DECIMAL(12,2) NOT NULL
+);
+CREATE TABLE products (
+  id INT AUTO_INCREMENT PRIMARY KEY, supplier_id INT NOT NULL, name VARCHAR(100) NOT NULL, category VARCHAR(40) NOT NULL,
+  cost_price DECIMAL(12,2) NOT NULL, price DECIMAL(12,2) NOT NULL, stock INT NOT NULL, reorder_level INT NOT NULL,
+  discontinued TINYINT NOT NULL DEFAULT 0, FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+);
+CREATE TABLE invoices (
+  id INT AUTO_INCREMENT PRIMARY KEY, invoice_no VARCHAR(20) NOT NULL UNIQUE, customer_id INT NOT NULL, staff_id INT NOT NULL,
+  issued_on DATE NOT NULL, due_on DATE NOT NULL, status VARCHAR(20) NOT NULL, total DECIMAL(12,2) NOT NULL, paid DECIMAL(12,2) NOT NULL,
+  INDEX (issued_on), FOREIGN KEY (customer_id) REFERENCES customers(id), FOREIGN KEY (staff_id) REFERENCES staff(id)
+);
+CREATE TABLE invoice_items (
+  id INT AUTO_INCREMENT PRIMARY KEY, invoice_id INT NOT NULL, product_id INT NOT NULL, quantity INT NOT NULL, unit_price DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (invoice_id) REFERENCES invoices(id), FOREIGN KEY (product_id) REFERENCES products(id)
+);
